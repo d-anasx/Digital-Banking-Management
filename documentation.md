@@ -28,3 +28,6 @@ A transaction has one of three types:
 - DEPOT → Depot
 - RETRAIT → Retrait
 - VIREMENT → Virement
+
+
+Pydantic validates incoming data automatically.
