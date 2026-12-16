@@ -1,26 +1,56 @@
-from fastapi import APIRouter, status
-from app.users.schemas import UserCreate
+from fastapi import APIRouter, Depends, Query, status
+
+from app.users.schemas import (
+    UserCreate,
+    UserResponse,
+    UserPage
+)
+from app.users.service import UserService
+from app.users.dependencies import get_user_service
 
 router = APIRouter(
     prefix="/users",
     tags = ['Users']
 )
 
-# temp storage
-users = []
 
-@router.get('/')
-def get_users():
-    return users
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
-def create_user(user : UserCreate):
-    users.append(user)
-    return {
-        "message": "user created",
-        "user": user
-    }
+@router.post("/", response_model=UserResponse,  status_code=status.HTTP_201_CREATED)
+def create_user(user_data : UserCreate, service : UserService = Depends(get_user_service)):
     
+    return service.create_user(user_data)
+    
+    
+
+@router.get('/', response_model = UserPage)
+def get_users(
+    skip: int =Query(default=0, gt=0),
+    limit : int  = Query(default=10, gt=1, le=100),
+    search : str | None = None ,
+    service : UserService = Depends(get_user_service)
+):
+    users, total = service.get_users(
+        skip = skip,
+        limit=limit,
+        search=search
+    )
+    
+    return UserPage(
+        total = total,
+        skip = skip,
+        limit = limit,
+        data = users
+    )
+    
+    
+@router.get("/{user_id}", response_model=UserResponse)
+def get_user(user_id: int , service: UserService = Depends(get_user_service)):
+    return service.get_user_by_id(user_id)
+
+
+
+
+
     
     
     

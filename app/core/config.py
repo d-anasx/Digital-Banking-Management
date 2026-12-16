@@ -13,4 +13,4 @@ class Settings(BaseSettings):
         extra = "ignore"
     )
     
-Settings = Settings()
+settings = Settings()

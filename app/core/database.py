@@ -1,5 +1,5 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
 
@@ -15,7 +15,7 @@ sessionLocal = sessionmaker(
 
 # base class for all database models
 
-class Base(declarative_base):
+class Base(DeclarativeBase):
     pass
 
 # database dependency
