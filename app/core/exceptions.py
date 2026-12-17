@@ -1,2 +1,2 @@
 class DBMSException(Exception):
-    "base execption"
+    pass

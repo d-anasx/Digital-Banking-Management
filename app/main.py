@@ -1,11 +1,14 @@
 from fastapi import FastAPI, Depends
 from app.users.router import router as users_router
+from app.roles.router import router as roles_router
 from app.core.config import settings
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.exceptions import DBMSException
+from app.core.exception_handlers import (dbms_exception_handler, unexpected_exception_handler)
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -30,3 +33,14 @@ def database_health(db: Session = Depends(get_db)):
     }
 
 app.include_router(users_router)
+app.include_router(roles_router)
+
+app.add_exception_handler(
+    DBMSException,
+    dbms_exception_handler
+)
+
+app.add_exception_handler(
+    Exception,
+    unexpected_exception_handler
+)

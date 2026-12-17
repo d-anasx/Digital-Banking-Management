@@ -16,6 +16,6 @@ def user_to_response(user: User) -> UserResponse:
         nom = user.nom,
         prenom = user.prenom,
         email = user.email,
-        statut = user.status,
+        status = user.status,
         id_role = user.id_role
     )

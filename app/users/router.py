@@ -24,7 +24,7 @@ def create_user(user_data : UserCreate, service : UserService = Depends(get_user
 
 @router.get('/', response_model = UserPage)
 def get_users(
-    skip: int =Query(default=0, gt=0),
+    skip: int = Query(default=0, ge=0),
     limit : int  = Query(default=10, gt=1, le=100),
     search : str | None = None ,
     service : UserService = Depends(get_user_service)

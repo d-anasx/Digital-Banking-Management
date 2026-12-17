@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 from app.users.models import User
 
 class UserRepository:
-    def __int__(self, db: Session):
+    
+    def __init__(self, db: Session):
         self.db = db
     
     
@@ -33,18 +34,18 @@ class UserRepository:
                     User.prenom.ilike(f"%{search}%")
                 )
             )
-            count_statement = select(func.count()).select_from(
+        count_statement = select(func.count()).select_from(
                 stmnt.subquery()
             )
-            total = self.db.scalar(count_statement) or 0
+        total = self.db.scalar(count_statement) or 0
             
-            stmnt = (
+        stmnt = (
                 stmnt
                 .order_by(User.id)
                 .offset(skip)
                 .limit(limit)
             )
             
-            users = list(self.db.scalars(stmnt).all())
+        users = list(self.db.scalars(stmnt).all())
             
-            return users, total
+        return users, total
