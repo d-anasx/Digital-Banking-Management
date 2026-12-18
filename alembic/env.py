@@ -9,6 +9,9 @@ from app.core.config import settings
 from app.core.database import Base
 from app.roles.models import Role
 from app.users.models import User
+from app.assignments.models import Affectation
+from app.accounts.models import Account
+from app.transactions.models import Transaction
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

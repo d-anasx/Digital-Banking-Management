@@ -10,6 +10,10 @@ from app.core.database import get_db
 from app.core.exceptions import DBMSException
 from app.core.exception_handlers import (dbms_exception_handler, unexpected_exception_handler)
 
+from app.assignments.router import router as assignments_router
+from app.accounts.router import router as accounts_router
+from app.transactions.router import router as transactions_router
+
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION
@@ -44,3 +48,7 @@ app.add_exception_handler(
     Exception,
     unexpected_exception_handler
 )
+
+app.include_router(assignments_router)
+app.include_router(accounts_router)
+app.include_router(transactions_router)

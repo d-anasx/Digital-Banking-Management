@@ -7,3 +7,5 @@ def affectation_to_response(affectation : Affectation) -> AffectationResponse:
                             idgestionnaire= affectation.idgestionnaire,
                             date_affectation= affectation.date_affectation
                             )
+    
+    

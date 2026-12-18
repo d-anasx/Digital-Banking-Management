@@ -9,7 +9,7 @@ from app.core.database import Base
 class Affectation(Base) :
     __tablename__ = 'affectations'
     __table_args__ = (
-        UniqueConstraint('idclient', name='uq_affectation_client')
+        UniqueConstraint('idclient', name='uq_affectation_client'),
     )
     
     id : Mapped[int] = mapped_column(primary_key=True, index=True)
