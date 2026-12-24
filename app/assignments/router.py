@@ -7,13 +7,14 @@ from app.assignments.schemas import (
 
 from app.assignments.service import AffectationService
 from app.assignments.dependencies import get_affectation_service
+from app.auth.dependencies import require_roles
 
 router = APIRouter(
     prefix="/assignments",
     tags = ["assignments"]
 )
 
-@router.post('/', response_model=AffectationResponse, status_code=status.HTTP_201_CREATED)
+@router.post('/', response_model=AffectationResponse, status_code=status.HTTP_201_CREATED , dependencies=[Depends(require_roles("ADMIN"))])
 def create_affectation(affectation_data: AffectationCreate, service : AffectationService = Depends(get_affectation_service)):
     return service.create_affectation(affectation_data)
 

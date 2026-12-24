@@ -8,6 +8,7 @@ from app.accounts.schemas import (
 
 from app.accounts.service import AccountService
 from app.accounts.dependencies import get_account_service
+from app.auth.dependencies import require_roles
 
 
 router = APIRouter(
@@ -20,7 +21,7 @@ router = APIRouter(
 @router.post(
     "/",
     response_model=AccountResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_roles('GESTIONNAIRE'))]
 )
 def create_account(
     account_data: AccountCreate,
@@ -32,7 +33,7 @@ def create_account(
 # Get all accounts with pagination and search
 @router.get(
     "/",
-    response_model=AccountPage
+    response_model=AccountPage, dependencies=[Depends(require_roles("ADMIN"))]
 )
 def get_accounts(
     skip: int = Query(0, ge=0),

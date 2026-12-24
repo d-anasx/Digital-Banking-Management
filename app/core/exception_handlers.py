@@ -28,8 +28,14 @@ from app.accounts.exceptions import (
 from app.transactions.exceptions import (
     TransactionNotFoundException,
     InvalidTransactionException,
-    InsufficientBalanceException,
-    WithdrawalLimitExceededException
+    InsufficientBalanceException
+)
+
+from app.auth.exceptions import (
+    InvalidCredentialsException,
+    InvalidTokenException,
+    BlockedUserException,
+    InsufficientPermissionsException
 )
 
 logger = logging.getLogger(__name__)
@@ -42,7 +48,8 @@ async def dbms_exception_handler(
         UserNotFoundException,
         RoleNotFoundException,
         AffectationNotFoundException,
-        AccountNotFoundException
+        AccountNotFoundException,
+        TransactionNotFoundException
     )) :
         status_code = 404
     
@@ -58,10 +65,35 @@ async def dbms_exception_handler(
             InvalidAssignmentException,
             InvalidAccountException,
             InvalidTransactionException,
-            InsufficientBalanceException,
-            WithdrawalLimitExceededException
+            InsufficientBalanceException
         )):
         status_code = 400
+        
+    elif isinstance(exc, (
+        InvalidCredentialsException,
+        InvalidTokenException
+    )):
+        status_code = 401
+        
+    elif isinstance(exc, (
+        BlockedUserException,
+        InsufficientPermissionsException
+    )):
+        status_code = 403
+        
+    elif isinstance(exc, (
+        InvalidAssignmentException,
+        InvalidAccountException,
+        InvalidTransactionException,
+        InsufficientBalanceException
+    )):
+        status_code = 400
+        
+    else:
+        status_code = 500
+
+    if status_code >= 500:
+        logger.error("Unexpected error: %s", exc)
         
     return JSONResponse(
         status_code=status_code,

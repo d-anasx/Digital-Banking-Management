@@ -11,7 +11,3 @@ class InvalidTransactionException(DBMSException):
 
 class InsufficientBalanceException(DBMSException):
     pass
-
-
-class WithdrawalLimitExceededException(DBMSException):
-    pass

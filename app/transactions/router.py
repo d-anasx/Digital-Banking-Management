@@ -1,16 +1,17 @@
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends
 
 from app.transactions.schemas import (
-    DepositCreate,
-    WithdrawalCreate,
-    TransferCreate,
-    TransactionResponse,
-    TransactionPage
+    TransactionCreate,
+    TransactionResponse
 )
 
 from app.transactions.service import TransactionService
 from app.transactions.dependencies import get_transaction_service
 
+from app.auth.dependencies import (
+    get_current_user,
+    require_roles
+)
 
 router = APIRouter(
     prefix="/transactions",
@@ -19,60 +20,48 @@ router = APIRouter(
 
 
 @router.post(
-    "/deposit",
-    response_model=TransactionResponse,
-    status_code=status.HTTP_201_CREATED
-)
-def deposit(
-    data: DepositCreate,
-    service: TransactionService = Depends(get_transaction_service)
-):
-    return service.deposit(data)
-
-
-@router.post(
-    "/withdraw",
-    response_model=TransactionResponse,
-    status_code=status.HTTP_201_CREATED
-)
-def withdraw(
-    data: WithdrawalCreate,
-    service: TransactionService = Depends(get_transaction_service)
-):
-    return service.withdraw(data)
-
-
-@router.post(
     "/transfer",
     response_model=TransactionResponse,
-    status_code=status.HTTP_201_CREATED
+    dependencies=[Depends(require_roles("CLIENT"))]
 )
-def transfer(
-    data: TransferCreate,
-    service: TransactionService = Depends(get_transaction_service)
+def create_transfer(
+    data: TransactionCreate,
+    current_user=Depends(get_current_user),
+    transaction_service: TransactionService = Depends(get_transaction_service)
 ):
-    return service.transfer(data)
+    return transaction_service.create_transfer(
+        data,
+        current_user.id
+    )
 
 
 @router.get(
-    "/account/{account_id}",
-    response_model=TransactionPage
+    "/{transaction_id}",
+    response_model=TransactionResponse,
+    dependencies=[Depends(require_roles("CLIENT"))]
+)
+def get_transaction(
+    transaction_id: int,
+    current_user=Depends(get_current_user),
+    transaction_service: TransactionService = Depends(get_transaction_service)
+):
+    return transaction_service.get_transaction_by_id(
+        transaction_id,
+        current_user.id
+    )
+
+
+@router.get(
+    "/accounts/{account_id}",
+    response_model=list[TransactionResponse],
+    dependencies=[Depends(require_roles("CLIENT"))]
 )
 def get_account_transactions(
     account_id: int,
-    skip: int = Query(0, ge=0),
-    limit: int = Query(10, ge=1, le=100),
-    service: TransactionService = Depends(get_transaction_service)
+    current_user=Depends(get_current_user),
+    transaction_service: TransactionService = Depends(get_transaction_service)
 ):
-    transactions, total = service.get_account_transactions(
+    return transaction_service.get_account_transactions(
         account_id,
-        skip,
-        limit
-    )
-
-    return TransactionPage(
-        total=total,
-        skip=skip,
-        limit=limit,
-        data=transactions
+        current_user.id
     )

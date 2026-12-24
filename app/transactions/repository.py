@@ -1,9 +1,6 @@
-from datetime import datetime
-
-from sqlalchemy import select, func, or_
 from sqlalchemy.orm import Session
 
-from app.transactions.models import Transaction, TransactionType
+from app.transactions.models import Transaction
 
 
 class TransactionRepository:
@@ -18,56 +15,19 @@ class TransactionRepository:
         return transaction
 
     def get_by_id(self, transaction_id: int) -> Transaction | None:
-        statement = select(Transaction).where(
-            Transaction.id == transaction_id
+        return (
+            self.db.query(Transaction)
+            .filter(Transaction.id == transaction_id)
+            .first()
         )
-        return self.db.scalar(statement)
 
-    def get_by_account(
-        self,
-        account_id: int,
-        skip: int = 0,
-        limit: int = 10
-    ) -> tuple[list[Transaction], int]:
-
-        statement = select(Transaction).where(
-            or_(
-                Transaction.idcompte_source == account_id,
-                Transaction.idcompte_destination == account_id
+    def get_by_account_id(self, account_id: int) -> list[Transaction]:
+        return (
+            self.db.query(Transaction)
+            .filter(
+                (Transaction.id_compte_source == account_id)
+                | (Transaction.id_compte_destination == account_id)
             )
+            .order_by(Transaction.date.desc())
+            .all()
         )
-
-        count_statement = select(func.count()).select_from(
-            statement.subquery()
-        )
-
-        total = self.db.scalar(count_statement) or 0
-
-        statement = (
-            statement
-            .order_by(Transaction.date.desc(), Transaction.id.desc())
-            .offset(skip)
-            .limit(limit)
-        )
-
-        transactions = list(self.db.scalars(statement).all())
-
-        return transactions, total
-
-    def get_daily_withdrawals(
-        self,
-        account_id: int,
-        start_date: datetime,
-        end_date: datetime
-    ) -> float:
-
-        statement = select(
-            func.coalesce(func.sum(Transaction.montant), 0)
-        ).where(
-            Transaction.type == TransactionType.RETRAIT,
-            Transaction.idcompte_source == account_id,
-            Transaction.date >= start_date,
-            Transaction.date < end_date
-        )
-
-        return self.db.scalar(statement) or 0

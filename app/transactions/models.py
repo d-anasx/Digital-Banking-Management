@@ -1,44 +1,28 @@
-import enum
+from datetime import datetime, timezone
 from decimal import Decimal
-from datetime import datetime
 
-from sqlalchemy import (
-    String,
-    ForeignKey,
-    Enum,
-    Numeric,
-    DateTime,
-    func
-)
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Numeric, String, DateTime, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-
-
-class TransactionType(str, enum.Enum):
-    DEPOT = "DEPOT"
-    RETRAIT = "RETRAIT"
-    VIREMENT = "VIREMENT"
 
 
 class Transaction(Base):
     __tablename__ = "transactions"
 
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-
-    type: Mapped[TransactionType] = mapped_column(
-        Enum(TransactionType, name="transaction_type"),
-        nullable=False
+    id: Mapped[int] = mapped_column(
+        primary_key=True,
+        index=True
     )
 
     montant: Mapped[Decimal] = mapped_column(
-        Numeric(15, 2),
+        Numeric(12, 2),
         nullable=False
     )
 
     date: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        server_default=func.now(),
+        default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
 
@@ -47,12 +31,22 @@ class Transaction(Base):
         nullable=True
     )
 
-    idcompte_source: Mapped[int | None] = mapped_column(
+    id_compte_source: Mapped[int] = mapped_column(
         ForeignKey("accounts.id"),
-        nullable=True
+        nullable=False
     )
 
-    idcompte_destination: Mapped[int | None] = mapped_column(
+    id_compte_destination: Mapped[int] = mapped_column(
         ForeignKey("accounts.id"),
-        nullable=True
+        nullable=False
+    )
+
+    compte_source = relationship(
+        "Account",
+        foreign_keys=[id_compte_source]
+    )
+
+    compte_destination = relationship(
+        "Account",
+        foreign_keys=[id_compte_destination]
     )

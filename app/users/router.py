@@ -7,6 +7,7 @@ from app.users.schemas import (
 )
 from app.users.service import UserService
 from app.users.dependencies import get_user_service
+from app.auth.dependencies import require_roles
 
 router = APIRouter(
     prefix="/users",
@@ -15,14 +16,14 @@ router = APIRouter(
 
 
 
-@router.post("/", response_model=UserResponse,  status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=UserResponse,  status_code=status.HTTP_201_CREATED , dependencies=[Depends(require_roles('ADMIN'))])
 def create_user(user_data : UserCreate, service : UserService = Depends(get_user_service)):
     
     return service.create_user(user_data)
     
     
 
-@router.get('/', response_model = UserPage)
+@router.get('/', response_model = UserPage , dependencies=[Depends(require_roles('ADMIN'))])
 def get_users(
     skip: int = Query(default=0, ge=0),
     limit : int  = Query(default=10, gt=1, le=100),

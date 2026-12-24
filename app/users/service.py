@@ -19,3 +19,11 @@ class UserService(ABC):
         search: str | None = None
     ) -> tuple[list[UserResponse], int]:
         pass
+    
+    @abstractmethod
+    def authenticate_user(
+        self,
+        email: str,
+        password: str
+    ) -> UserResponse | None:
+        pass

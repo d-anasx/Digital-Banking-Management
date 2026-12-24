@@ -12,7 +12,8 @@ from app.users.exceptions import (
     UserNotFoundException,
     UserAlreadyExistsException
 )
-
+from app.core.security import hash_password
+from app.core.security import verify_password
 
 class UserServiceImpl(UserService):
 
@@ -31,8 +32,9 @@ class UserServiceImpl(UserService):
             )
 
         try:
+            hashed_password = hash_password(user_data.password)
             # Convert Pydantic schema into SQLAlchemy model
-            user_model = user_create_to_model(user_data)
+            user_model = user_create_to_model(user_data, hashed_password)
 
             # Save the user through the repository
             created_user = self.repository.create(user_model)
@@ -56,7 +58,7 @@ class UserServiceImpl(UserService):
         if user is None:
             raise UserNotFoundException(
                 f"User with ID {user_id} was not found"
-            )
+            )   
 
         return user_to_response(user)
 
@@ -79,3 +81,18 @@ class UserServiceImpl(UserService):
         ]
 
         return responses, total
+    
+    def authenticate_user(self, email, password) -> UserResponse | None :
+        user = self.repository.get_by_email(email)
+        
+        if user is None : 
+            return None
+        
+        if user.password_hash is None :
+            return None
+        
+        if not verify_password(password, user.password_hash) :
+            return None
+        
+        return user_to_response(user)
+        

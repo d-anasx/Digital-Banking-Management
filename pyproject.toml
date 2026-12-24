@@ -9,10 +9,14 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "bcrypt>=5.1.0",
     "email-validator>=2.4.0",
     "fastapi>=0.168.0",
+    "google-genai>=3.12.0",
     "psycopg[binary]>=3.3.10",
+    "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
@@ -29,5 +33,6 @@ build-backend = "uv_build"
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.7",
 ]
