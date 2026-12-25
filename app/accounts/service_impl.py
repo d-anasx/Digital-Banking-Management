@@ -43,7 +43,7 @@ class AccountServiceImpl(AccountService):
                 "Only clients can own bank accounts"
             )
 
-        if client.statut.value != "ACTIF":
+        if client.status.value != "ACTIF":
             raise InvalidAccountException(
                 "A blocked client cannot create an account"
             )
@@ -158,14 +158,14 @@ class AccountServiceImpl(AccountService):
         account_id: int,
         new_balance: Decimal
     ) -> AccountResponse:
-    
+
         account = self.repository.get_by_id_for_update(account_id)
-    
+
         if account is None:
             raise AccountNotFoundException(
                 f"Account with ID {account_id} was not found"
             )
-    
+
         updated = self.repository.update_balance(account, new_balance)
-    
+
         return account_to_response(updated)
